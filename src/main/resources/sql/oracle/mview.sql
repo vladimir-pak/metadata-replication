@@ -12,10 +12,10 @@ SELECT
     'MATERIALIZED_VIEW'
         AS TABLE_TYPE,
 
-    CAST(NULL AS VARCHAR2(1))
-        AS DESCRIPTION,
+    REPLACE(mc.comments, CHR(0)) AS DESCRIPTION,
 
     col_data.COLUMNS_JSON,
+    col_data.COLUMN_COMMENTS_JSON,
 
     CAST(NULL AS VARCHAR2(1))
         AS TABLE_CONSTRAINTS_JSON,
@@ -37,6 +37,10 @@ JOIN dba_objects o
  AND o.object_name = mv.mview_name
  AND o.object_type = 'MATERIALIZED VIEW'
  AND o.subobject_name IS NULL
+
+LEFT JOIN dba_mview_comments mc
+  ON mc.owner = mv.owner
+ AND mc.mview_name = mv.mview_name
 
 OUTER APPLY (
     SELECT
@@ -96,9 +100,17 @@ OUTER APPLY (
             )
             ORDER BY c.column_id
             RETURNING CLOB
-        ) AS COLUMNS_JSON
+        ) AS COLUMNS_JSON,
+        JSON_OBJECTAGG(
+            KEY c.column_name VALUE REPLACE(cc.comments, CHR(0))
+            ABSENT ON NULL RETURNING CLOB
+        ) AS COLUMN_COMMENTS_JSON
 
     FROM dba_tab_columns c
+    LEFT JOIN dba_col_comments cc
+      ON cc.owner = c.owner
+     AND cc.table_name = c.table_name
+     AND cc.column_name = c.column_name
 
     WHERE c.owner = mv.owner
       AND c.table_name = mv.mview_name

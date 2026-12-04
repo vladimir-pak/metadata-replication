@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -405,6 +406,8 @@ public class OracleMetadataCopyStreamer
                         "COLUMNS_JSON"
                 );
 
+        String columnCommentsJson = rs.getString("COLUMN_COMMENTS_JSON");
+
         String constraintsJson =
                 rs.getString(
                         "TABLE_CONSTRAINTS_JSON"
@@ -420,6 +423,7 @@ public class OracleMetadataCopyStreamer
                 description,
                 viewDefinition,
                 columnsJson,
+                columnCommentsJson,
                 constraintsJson
         );
     }
@@ -479,6 +483,8 @@ public class OracleMetadataCopyStreamer
                         "COLUMNS_JSON"
                 );
 
+        String columnCommentsJson = rs.getString("COLUMN_COMMENTS_JSON");
+
         String constraintsJson =
                 rs.getString(
                         "TABLE_CONSTRAINTS_JSON"
@@ -520,6 +526,7 @@ public class OracleMetadataCopyStreamer
                 description,
                 viewDefinition,
                 columnsJson,
+                columnCommentsJson,
                 constraintsJson
         );
     }
@@ -540,6 +547,7 @@ public class OracleMetadataCopyStreamer
             String description,
             String viewDefinition,
             String columnsJson,
+            String columnCommentsJson,
             String constraintsJson)
             throws Exception {
 
@@ -563,6 +571,7 @@ public class OracleMetadataCopyStreamer
                         tableType,
                         viewDefinition,
                         columnsJson,
+                        columnCommentsJson,
                         constraintsJson
                 );
 
@@ -596,6 +605,7 @@ public class OracleMetadataCopyStreamer
             String tableType,
             String viewDefinition,
             String columnsJson,
+            String columnCommentsJson,
             String constraintsJson)
             throws Exception {
 
@@ -624,14 +634,19 @@ public class OracleMetadataCopyStreamer
             );
         }
 
-        data.set(
-                "columns",
-                objectMapper.readTree(
-                        columnsJson != null
-                                ? columnsJson
-                                : "[]"
-                )
-        );
+        JsonNode columns = columnsJson == null
+                ? objectMapper.createArrayNode()
+                : objectMapper.readTree(columnsJson);
+        if (columnCommentsJson != null) {
+            JsonNode comments = objectMapper.readTree(columnCommentsJson);
+            for (JsonNode column : columns) {
+                JsonNode description = comments.get(column.get("name").textValue());
+                if (description != null && description.isTextual()) {
+                    ((ObjectNode) column).put("description", description.textValue());
+                }
+            }
+        }
+        data.set("columns", columns);
 
         data.set(
                 "tableConstraints",

@@ -115,7 +115,8 @@ public class OracleHybridMetadataCopyStreamer {
                         id,
                         schemaName,
                         tableName,
-                        tableType
+                        tableType,
+                        rs.getString("DESCRIPTION")
                 );
 
                 ObjectMetadata previous = objects.putIfAbsent(key, metadata);
@@ -231,6 +232,11 @@ public class OracleHybridMetadataCopyStreamer {
                     column.putNull("ordinalPosition");
                 } else {
                     column.put("ordinalPosition", ordinalPosition);
+                }
+
+                String description = rs.getString("DESCRIPTION");
+                if (description != null) {
+                    column.put("description", description);
                 }
 
                 currentColumns.add(column);
@@ -561,8 +567,7 @@ public class OracleHybridMetadataCopyStreamer {
         );
 
         String dataJson = objectMapper.writeValueAsString(data);
-        String description = null;
-        String hash = MetadataHash.sha256(description, dataJson);
+        String hash = MetadataHash.sha256(object.description, dataJson);
 
         return PostgresCopyCsvEncoder.encode(
                 object.id,
@@ -570,7 +575,7 @@ public class OracleHybridMetadataCopyStreamer {
                 serviceName,
                 database.databaseName(),
                 object.schemaName,
-                description,
+                object.description,
                 object.tableName,
                 parentFqn,
                 dataJson,
@@ -773,6 +778,7 @@ public class OracleHybridMetadataCopyStreamer {
         private final String schemaName;
         private final String tableName;
         private final String tableType;
+        private final String description;
 
         private volatile String columnsJson = "[]";
         private volatile String constraintsJson = "[]";
@@ -782,12 +788,14 @@ public class OracleHybridMetadataCopyStreamer {
                 long id,
                 String schemaName,
                 String tableName,
-                String tableType) {
+                String tableType,
+                String description) {
 
             this.id = id;
             this.schemaName = schemaName;
             this.tableName = tableName;
             this.tableType = tableType;
+            this.description = description;
         }
     }
 

@@ -17,10 +17,23 @@ SELECT
         WHEN 'TABLE' THEN 'REGULAR'
         WHEN 'VIEW' THEN 'VIEW'
         WHEN 'MATERIALIZED VIEW' THEN 'MATERIALIZED_VIEW'
-    END AS TABLE_TYPE
+    END AS TABLE_TYPE,
+    REPLACE(
+        CASE WHEN o.object_type = 'MATERIALIZED VIEW' THEN mc.comments ELSE tc.comments END,
+        CHR(0)
+    ) AS DESCRIPTION
 FROM dba_objects o
 JOIN allowed_schemas s
   ON s.username = o.owner
+LEFT JOIN dba_tab_comments tc
+  ON tc.owner = o.owner
+ AND tc.table_name = o.object_name
+ AND tc.table_type = o.object_type
+ AND o.object_type IN ('TABLE', 'VIEW')
+LEFT JOIN dba_mview_comments mc
+  ON mc.owner = o.owner
+ AND mc.mview_name = o.object_name
+ AND o.object_type = 'MATERIALIZED VIEW'
 LEFT JOIN mview_containers mvc
   ON o.object_type = 'TABLE'
  AND mvc.owner = o.owner

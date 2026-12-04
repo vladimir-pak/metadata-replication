@@ -11,9 +11,10 @@ SELECT
 
     'VIEW' AS TABLE_TYPE,
 
-    CAST(NULL AS VARCHAR2(1)) AS DESCRIPTION,
+    REPLACE(tc.comments, CHR(0)) AS DESCRIPTION,
 
     col_data.COLUMNS_JSON,
+    col_data.COLUMN_COMMENTS_JSON,
 
     CAST(NULL AS VARCHAR2(1))
         AS TABLE_CONSTRAINTS_JSON,
@@ -35,6 +36,11 @@ JOIN dba_objects o
  AND o.object_name = v.view_name
  AND o.object_type = 'VIEW'
  AND o.subobject_name IS NULL
+
+LEFT JOIN dba_tab_comments tc
+  ON tc.owner = v.owner
+ AND tc.table_name = v.view_name
+ AND tc.table_type = 'VIEW'
 
 OUTER APPLY (
     SELECT
@@ -94,9 +100,17 @@ OUTER APPLY (
             )
             ORDER BY c.column_id
             RETURNING CLOB
-        ) AS COLUMNS_JSON
+        ) AS COLUMNS_JSON,
+        JSON_OBJECTAGG(
+            KEY c.column_name VALUE REPLACE(cc.comments, CHR(0))
+            ABSENT ON NULL RETURNING CLOB
+        ) AS COLUMN_COMMENTS_JSON
 
     FROM dba_tab_columns c
+    LEFT JOIN dba_col_comments cc
+      ON cc.owner = c.owner
+     AND cc.table_name = c.table_name
+     AND cc.column_name = c.column_name
 
     WHERE c.owner = v.owner
       AND c.table_name = v.view_name
