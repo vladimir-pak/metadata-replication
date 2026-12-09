@@ -24,6 +24,7 @@ import com.gpb.replication.service.ConnectionService;
 import com.gpb.replication.service.IngestionMetricService;
 import com.gpb.replication.service.ReplicationService;
 import com.gpb.replication.service.ReplicationServiceRegistry;
+import com.gpb.replication.utils.ReplicationError;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -232,9 +233,9 @@ public class ReplicationController {
             ingestionMetricService.skipRemaining(runId);
         } catch (Exception e) {
             log.error(
-                    "Failed to mark ingestion jobs as SKIPPED. runId={}",
-                    runId,
-                    e
+                    "Failed to mark ingestion jobs as SKIPPED. runId={}, error={}",
+                    ReplicationError.field(runId),
+                    ReplicationError.describe(e)
             );
         }
     }

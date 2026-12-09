@@ -25,6 +25,7 @@ import com.gpb.replication.exceptions.MetadataReplicationException;
 import com.gpb.replication.stream.PostgresCopyCsvEncoder;
 import com.gpb.replication.utils.MetadataFqn;
 import com.gpb.replication.utils.MetadataHash;
+import com.gpb.replication.utils.ReplicationError;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -675,7 +676,7 @@ public class OracleHybridMetadataCopyStreamer {
         try {
             statement.setFetchDirection(ResultSet.FETCH_FORWARD);
         } catch (SQLException e) {
-            log.debug("Oracle driver does not support fetch direction", e);
+            log.debug("Oracle driver does not support fetch direction, error={}", ReplicationError.describe(e));
         }
 
         if (queryTimeoutSeconds > 0) {

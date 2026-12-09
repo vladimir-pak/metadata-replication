@@ -21,6 +21,7 @@ import com.gpb.replication.exceptions.MetadataReplicationException;
 import com.gpb.replication.stream.PostgresCopyCsvEncoder;
 import com.gpb.replication.utils.MetadataFqn;
 import com.gpb.replication.utils.MetadataHash;
+import com.gpb.replication.utils.ReplicationError;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -270,8 +271,8 @@ public abstract class AbstractSapiqMetadataCopyStreamer {
                             "Skipping SAP IQ object with empty schema/table name. "
                                     + "tableId={}, schema={}, table={}",
                             tableId,
-                            schemaName,
-                            tableName
+                            ReplicationError.field(schemaName),
+                            ReplicationError.field(tableName)
                     );
 
                     continue;
@@ -409,8 +410,8 @@ public abstract class AbstractSapiqMetadataCopyStreamer {
                             "Skipping SAP IQ object with empty schema/table name. "
                                     + "tableId={}, schema={}, table={}",
                             tableId,
-                            schemaName,
-                            tableName
+                            ReplicationError.field(schemaName),
+                            ReplicationError.field(tableName)
                     );
 
                     continue;
@@ -599,10 +600,10 @@ public abstract class AbstractSapiqMetadataCopyStreamer {
                                 "Skipping SAP IQ column with empty name. "
                                         + "stage={}, tableId={}, schema={}, table={}, "
                                         + "ordinalPosition={}",
-                                stage,
+                                ReplicationError.field(stage),
                                 tableId,
-                                currentObject.schemaName,
-                                currentObject.tableName,
+                                ReplicationError.field(currentObject.schemaName),
+                                ReplicationError.field(currentObject.tableName),
                                 ordinalPosition
                         );
 
@@ -1093,7 +1094,7 @@ public abstract class AbstractSapiqMetadataCopyStreamer {
         try {
             statement.setFetchDirection(ResultSet.FETCH_FORWARD);
         } catch (SQLException e) {
-            log.debug("SAP IQ driver does not support fetch direction", e);
+            log.debug("SAP IQ driver does not support fetch direction, error={}", ReplicationError.describe(e));
         }
 
         if (queryTimeoutSeconds > 0) {

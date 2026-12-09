@@ -45,6 +45,7 @@ import com.gpb.replication.stream.sapase.SapaseMetadataCopyStreamer.Snapshot;
 import com.gpb.replication.stream.sapase.SapaseMetadataCopyStreamer.SnapshotSummary;
 import com.gpb.replication.utils.MetadataFqn;
 import com.gpb.replication.utils.SqlQueryProvider;
+import com.gpb.replication.utils.ReplicationError;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -229,7 +230,7 @@ public class SapaseHybridReplicationImpl
                                     "Skipping stale SCHEMA cleanup because "
                                             + "DATABASE snapshot was not committed. "
                                             + "serviceName={}",
-                                    serviceName
+                                    ReplicationError.field(serviceName)
                             );
                         }
 
@@ -260,7 +261,7 @@ public class SapaseHybridReplicationImpl
                                     "Skipping stale TABLE cleanup because "
                                             + "DATABASE snapshot was not committed. "
                                             + "serviceName={}",
-                                    serviceName
+                                    ReplicationError.field(serviceName)
                             );
                         }
 
@@ -296,19 +297,9 @@ public class SapaseHybridReplicationImpl
             );
 
         } catch (MetadataReplicationException e) {
-            log.error(
-                    "SAP ASE metadata replication failed. serviceName={}",
-                    serviceName,
-                    e
-            );
             throw e;
 
         } catch (Exception e) {
-            log.error(
-                    "SAP ASE metadata replication failed. serviceName={}",
-                    serviceName,
-                    e
-            );
             throw new MetadataReplicationException(
                     "SAP ASE metadata replication failed: " + serviceName,
                     e
@@ -362,9 +353,9 @@ public class SapaseHybridReplicationImpl
             counter.error();
             log.error(
                     "SAP ASE replication error. "
-                            + "entityType=DATABASE, serviceName={}",
-                    serviceName,
-                    e
+                            + "entityType=DATABASE, serviceName={}, error={}",
+                    ReplicationError.field(serviceName),
+                    ReplicationError.describe(e)
             );
             return 0;
         }
@@ -450,11 +441,11 @@ public class SapaseHybridReplicationImpl
                 log.error(
                         "SAP ASE replication error. "
                                 + "entityType=SCHEMA, entityName={}.*, "
-                                + "database={}, serviceName={}",
-                        databaseName,
-                        databaseName,
-                        serviceName,
-                        e
+                                + "database={}, serviceName={}, error={}",
+                        ReplicationError.field(databaseName),
+                        ReplicationError.field(databaseName),
+                        ReplicationError.field(serviceName),
+                        ReplicationError.describe(e)
                 );
             }
         }
@@ -572,11 +563,11 @@ public class SapaseHybridReplicationImpl
                 log.error(
                         "SAP ASE replication error. "
                                 + "entityType=TABLE, entityName={}.*, "
-                                + "database={}, serviceName={}",
-                        databaseName,
-                        databaseName,
-                        serviceName,
-                        e
+                                + "database={}, serviceName={}, error={}",
+                        ReplicationError.field(databaseName),
+                        ReplicationError.field(databaseName),
+                        ReplicationError.field(serviceName),
+                        ReplicationError.describe(e)
                 );
             }
         }

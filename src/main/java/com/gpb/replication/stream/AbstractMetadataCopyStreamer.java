@@ -11,6 +11,7 @@ import org.postgresql.copy.CopyIn;
 
 import com.gpb.replication.enums.DatabaseType;
 import com.gpb.replication.exceptions.MetadataReplicationException;
+import com.gpb.replication.utils.ReplicationError;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -43,8 +44,8 @@ public abstract class AbstractMetadataCopyStreamer {
             statement.setFetchDirection(ResultSet.FETCH_FORWARD);
         } catch (SQLException e) {
             log.debug(
-                    "JDBC driver does not support fetch direction configuration",
-                    e
+                    "JDBC driver does not support fetch direction configuration, error={}",
+                    ReplicationError.describe(e)
             );
         }
 
