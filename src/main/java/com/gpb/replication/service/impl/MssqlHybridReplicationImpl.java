@@ -42,6 +42,7 @@ import com.gpb.replication.stream.mssql.MssqlHybridMetadataCopyStreamer.Snapshot
 import com.gpb.replication.stream.mssql.MssqlJdbcUrl;
 import com.gpb.replication.utils.MetadataFqn;
 import com.gpb.replication.utils.SqlQueryProvider;
+import com.gpb.replication.utils.ReplicationError;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -203,7 +204,7 @@ public class MssqlHybridReplicationImpl
                                     "Skipping stale SCHEMA cleanup because "
                                             + "DATABASE snapshot was not committed. "
                                             + "serviceName={}",
-                                    serviceName
+                                    ReplicationError.field(serviceName)
                             );
                         }
 
@@ -234,7 +235,7 @@ public class MssqlHybridReplicationImpl
                                     "Skipping stale TABLE cleanup because "
                                             + "DATABASE snapshot was not committed. "
                                             + "serviceName={}",
-                                    serviceName
+                                    ReplicationError.field(serviceName)
                             );
                         }
 
@@ -270,19 +271,9 @@ public class MssqlHybridReplicationImpl
             );
 
         } catch (MetadataReplicationException e) {
-            log.error(
-                    "MSSQL HYBRID metadata replication failed. serviceName={}",
-                    serviceName,
-                    e
-            );
             throw e;
 
         } catch (Exception e) {
-            log.error(
-                    "MSSQL HYBRID metadata replication failed. serviceName={}",
-                    serviceName,
-                    e
-            );
             throw new MetadataReplicationException(
                     "MSSQL HYBRID metadata replication failed: " + serviceName,
                     e
@@ -336,9 +327,9 @@ public class MssqlHybridReplicationImpl
             counter.error();
             log.error(
                     "MSSQL HYBRID replication error. "
-                            + "entityType=DATABASE, serviceName={}",
-                    serviceName,
-                    e
+                            + "entityType=DATABASE, serviceName={}, error={}",
+                    ReplicationError.field(serviceName),
+                    ReplicationError.describe(e)
             );
             return 0;
         }
@@ -424,11 +415,11 @@ public class MssqlHybridReplicationImpl
                 log.error(
                         "MSSQL HYBRID replication error. "
                                 + "entityType=SCHEMA, entityName={}.*, "
-                                + "database={}, serviceName={}",
-                        databaseName,
-                        databaseName,
-                        serviceName,
-                        e
+                                + "database={}, serviceName={}, error={}",
+                        ReplicationError.field(databaseName),
+                        ReplicationError.field(databaseName),
+                        ReplicationError.field(serviceName),
+                        ReplicationError.describe(e)
                 );
             }
         }
@@ -546,11 +537,11 @@ public class MssqlHybridReplicationImpl
                 log.error(
                         "MSSQL HYBRID replication error. "
                                 + "entityType=TABLE, entityName={}.*, "
-                                + "database={}, serviceName={}",
-                        databaseName,
-                        databaseName,
-                        serviceName,
-                        e
+                                + "database={}, serviceName={}, error={}",
+                        ReplicationError.field(databaseName),
+                        ReplicationError.field(databaseName),
+                        ReplicationError.field(serviceName),
+                        ReplicationError.describe(e)
                 );
             }
         }
